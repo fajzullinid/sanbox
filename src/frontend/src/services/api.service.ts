@@ -1,29 +1,15 @@
 import axios, { AxiosRequestHeaders } from 'axios';
-import { parse } from 'cookie';
 
+// Базовый URL для API. При сборке подставляется из VUE_APP_API_URL (например, /api)
 axios.defaults.baseURL = process.env.VUE_APP_API_URL;
+
 class ApiService {
 
-  static csrf_token: string;
-
-  static async getCsrfToken(fetch = true): Promise<string> {
-    const cookies = parse(document.cookie);
-
-    if(cookies['mock_store_csrftoken']) {
-      return cookies['mock_store_csrftoken'];
-    }
-
-    if(!fetch) return Promise.reject('No CSRF token found');
-
-    await this.get('/csrf/');
-
-    return this.getCsrfToken(false);
-  }
-
+  // Мы убрали логику CSRF, так как на бэкенде нет /csrf/
+  
   static async getHeaders(extra: {[name: string]: string} = {}): Promise<AxiosRequestHeaders> {
-    return Object.assign({
-      'X-CSRFTOKEN': await this.getCsrfToken(),
-    }, extra);
+    // Просто возвращаем переданные заголовки (например, Content-Type)
+    return Object.assign({}, extra);
   }
 
   static get(url: string, params?: any) {

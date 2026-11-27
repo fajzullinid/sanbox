@@ -69,6 +69,10 @@ const store: Store<State> = createStore({
     removeFromCart(state, product: ProductModel) {
       delete state.cart[getIdString(product)];
     },
+    // ДОБАВЛЕНО: Мутация для очистки корзины после оформления заказа
+    clearCart(state) {
+      state.cart = {};
+    },
     setAuthChecked(state, value: boolean) {
       state.auth.checked = value;
     },
@@ -102,14 +106,12 @@ const store: Store<State> = createStore({
       return ApiService.post('/auth/logout/').then(() => {
         commit('setAuthLoggedIn', false);
         commit('setAuthUser', null);
-        ApiService.csrf_token = '';
       });
     },
     changePassword({ commit }, credentials: {old_password: string, new_password: string}) {
       return ApiService.post('/auth/change-password/', credentials).then((data: any) => { 
         commit('setAuthLoggedIn', false);
         commit('setAuthUser', null);
-        ApiService.csrf_token = '';
         return data;
       });
     },
