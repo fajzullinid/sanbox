@@ -1,22 +1,33 @@
+# Сборка
 FROM golang:1.23-alpine AS builder
 
 WORKDIR /app
 
+# копируем только файлы зависимостей 
 COPY go.mod go.sum ./
- 
+RUN go mod download
+
 COPY . .
- 
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/backend ./cmd/api 
 
-FROM alpine:latest
+# Стадия для тестов
+FROM builder AS test
+RUN go test ./...
 
-RUN apk --no-cache add ca-certificates
+# Стадия для сборки бинарника
+FROM builder AS build
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/backend ./cmd/api
 
-WORKDIR /app 
+# Запуск 
+# Используем distroless (минимальный образ без shell и пакетного менеджера)
+FROM gcr.io/distroless/static-debian12
 
-COPY --from=builder /app/backend . 
+# Копируем бинарник из стадии сборки
+COPY --from=build /app/backend /app/backend
 
-EXPOSE 8081 
+# Distroless по умолчанию запускается от пользователя nonroot (UID 65532)
+USER nonroot:nonroot
 
-CMD [ "./backend" ]
+EXPOSE 8081
 
+# Указываем полный путь к бинарнику
+CMD ["/app/backend"]

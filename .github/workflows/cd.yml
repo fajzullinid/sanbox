@@ -38,7 +38,7 @@ jobs:
       # 3. Получаем kubeconfig для кластера
       - name: Get Kubeconfig
         run: |
-          # Замени ID кластера на свой!
+
           yc managed-kubernetes cluster get-credentials --id catlfraot6janr9bu7lv --external --force
 
       # 4. Проверяем подключение

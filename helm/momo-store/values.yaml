@@ -1,14 +1,30 @@
 # Количество реплик для каждого сервиса
-replicaCount: 2
+replicaCount: 1
+
+ingress:
+  enabled: true
+  className: nginx
+  host: faizullin.denisereda.ru
+  tls:
+    enabled: true
+    secretName: momo-store-tls
+    clusterIssuer: letsencrypt-prod
 
 backend:
   image: ghcr.io/fajzullinid/sanbox/backend:latest
   port: 8081
+  env:
+    DB_ENABLED: "true"
+    DB_HOST: "my-postgres-postgresql"  # Имя сервиса из вывода kubectl get svc
+    DB_PORT: "5432"
+    DB_USER: "postgres"
+    DB_PASSWORD: "postgres"
+    DB_NAME: "postgres"
+    DB_SSLMODE: "disable"
 
 frontend:
   image: ghcr.io/fajzullinid/sanbox/frontend:latest
   port: 80
-  nodePort: 30080
 
 resources:
   limits:
